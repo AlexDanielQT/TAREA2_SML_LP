@@ -302,3 +302,23 @@ val test13e = reasonable_date(0,    1,  1)   (* false - año 0 no existe *)
 val test13f = reasonable_date(2026, 13, 1)   (* false - mes 13 inválido *)
 val test13g = reasonable_date(2026, 4, 31)   (* false - Abril solo tiene 30 días *)
 val test13h = reasonable_date(2026,  0, 5)   (* false - mes 0 inválido *)
+
+(* Extensión del ejercicio: conversión gregoriana entre fecha y día ordinal. *)
+fun dia_del_anio (fecha as (anio, mes, dia)) =
+    if not (reasonable_date fecha) then NONE
+    else let
+        fun sumar_anteriores 1 = 0
+          | sumar_anteriores m =
+                days_in_month_val(anio, m - 1) + sumar_anteriores(m - 1)
+    in SOME (sumar_anteriores mes + dia) end
+
+fun fecha_de_ordinal (anio, ordinal) =
+    if anio < 1 orelse ordinal < 1 orelse
+       ordinal > (if is_leap_year anio then 366 else 365) then NONE
+    else let
+        fun ubicar (mes, restante) =
+            let val dias = days_in_month_val(anio, mes)
+            in if restante <= dias then (anio, mes, restante)
+               else ubicar(mes + 1, restante - dias)
+            end
+    in SOME (ubicar(1, ordinal)) end
